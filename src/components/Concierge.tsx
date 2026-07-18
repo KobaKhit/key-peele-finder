@@ -1,6 +1,20 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import type { Sketch } from '../lib/types';
 import { parseDebateDocument } from '../lib/debateParse';
+import { CAST_ROSTER, castAvatarUrl } from '../lib/characterCast';
+
+/** Distinct faces for the closed FAB (unique youtube thumbs). */
+const FAB_FACES = (() => {
+  const seen = new Set<string>();
+  const picks: { name: string; url: string }[] = [];
+  for (const c of CAST_ROSTER) {
+    if (seen.has(c.youtubeId)) continue;
+    seen.add(c.youtubeId);
+    picks.push({ name: c.name, url: castAvatarUrl(c.youtubeId) });
+    if (picks.length >= 4) break;
+  }
+  return picks;
+})();
 
 type CastInfo = { name: string; youtubeId: string; avatar: string; vibe: string };
 
@@ -934,27 +948,26 @@ export default function Concierge() {
         type="button"
         className={`concierge-fab ${open ? 'concierge-fab-open' : ''}`}
         onClick={() => setOpen((v) => !v)}
-        aria-label={open ? 'Close Sketch Concierge' : 'Open Sketch Concierge'}
+        aria-label={open ? 'Close Sketch Concierge' : 'Open Sketch Concierge — chat with the cast'}
         aria-expanded={open}
       >
         {open ? (
-          <span className="text-xl leading-none" aria-hidden="true">
+          <span className="concierge-fab-close" aria-hidden="true">
             ×
           </span>
         ) : (
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
+          <span className="concierge-fab-stack" aria-hidden="true">
+            {FAB_FACES.map((face, i) => (
+              <img
+                key={face.name}
+                src={face.url}
+                alt=""
+                className={`concierge-fab-face concierge-fab-face-${i}`}
+                loading="lazy"
+                decoding="async"
+              />
+            ))}
+          </span>
         )}
       </button>
     </div>

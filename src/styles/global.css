@@ -304,28 +304,93 @@ h1, h2, h3, h4 {
   pointer-events: auto;
 }
 .concierge-fab {
-  width: 3.25rem;
-  height: 3.25rem;
+  width: 4.25rem;
+  height: 4.25rem;
   border-radius: 9999px;
-  border: none;
-  background: var(--gold);
+  border: 2px solid var(--gold);
+  background: var(--ink);
   color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 20px rgba(232, 178, 58, 0.35);
-  transition: transform 0.15s ease, background 0.15s ease;
+  box-shadow: 0 4px 24px rgba(232, 178, 58, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.15s ease, background 0.15s ease;
   flex-shrink: 0;
+  padding: 0;
+  overflow: visible;
+  animation: concierge-fab-pulse 2.8s ease-in-out infinite;
 }
 .concierge-fab:hover {
-  background: #d4a030;
-  transform: translateY(-1px);
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 8px 28px rgba(232, 178, 58, 0.5);
+  animation: none;
 }
 .concierge-fab-open {
   background: var(--panel);
   color: var(--screen);
+  border-color: var(--smoke);
   box-shadow: 0 4px 16px var(--shadow);
+  animation: none;
+}
+.concierge-fab-open:hover {
+  transform: translateY(-1px) scale(1);
+  box-shadow: 0 4px 16px var(--shadow);
+}
+.concierge-fab-close {
+  font-size: 1.35rem;
+  line-height: 1;
+  font-weight: 600;
+}
+.concierge-fab-stack {
+  position: relative;
+  width: 3.35rem;
+  height: 3.35rem;
+  display: block;
+}
+.concierge-fab-face {
+  position: absolute;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  background: var(--ink);
+}
+.concierge-fab-face-0 {
+  top: 0.05rem;
+  left: 0.15rem;
+  z-index: 4;
+}
+.concierge-fab-face-1 {
+  top: 0.05rem;
+  right: 0.15rem;
+  z-index: 3;
+}
+.concierge-fab-face-2 {
+  bottom: 0.1rem;
+  left: 0.35rem;
+  z-index: 2;
+}
+.concierge-fab-face-3 {
+  bottom: 0.1rem;
+  right: 0.35rem;
+  z-index: 1;
+}
+@keyframes concierge-fab-pulse {
+  0%,
+  100% {
+    box-shadow: 0 4px 20px rgba(232, 178, 58, 0.35);
+  }
+  50% {
+    box-shadow: 0 4px 28px rgba(232, 178, 58, 0.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .concierge-fab {
+    animation: none;
+  }
 }
 .concierge-panel {
   width: min(42rem, calc(100vw - 1.5rem));
