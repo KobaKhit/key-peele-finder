@@ -4,6 +4,8 @@ Static Astro + React site that catalogs ~300 Key & Peele sketches: search, chann
 
 **Live:** [keypeele.netlify.app](https://keypeele.netlify.app)
 
+![The Universe — UMAP sketch map colored by season, sized by views](docs/universe-screenshot.png)
+
 ## Stack
 
 - **Astro 7** + React islands + Tailwind v4
