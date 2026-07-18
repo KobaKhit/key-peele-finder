@@ -28,10 +28,10 @@ const SEASON_COLORS: Record<number, string> = {
 };
 
 const QUADRANT_LABELS = [
-  { id: 'tl', label: 'Critic Darlings', sub: 'Low views, loved by critics', x: '4%', y: '4%', anchor: 'start' },
-  { id: 'tr', label: 'Viral Classics', sub: 'Massive views & great ratings', x: '96%', y: '4%', anchor: 'end' },
-  { id: 'bl', label: 'Quiet Gems', sub: 'Underrated & underseen', x: '4%', y: '96%', anchor: 'start' },
-  { id: 'br', label: 'Loud & Meh', sub: 'Popular but polarizing', x: '96%', y: '96%', anchor: 'end' },
+  { id: 'tl', label: 'Critic Darlings', sub: 'Low views, loved by critics', corner: 'tl' as const },
+  { id: 'tr', label: 'Viral Classics', sub: 'Massive views & great ratings', corner: 'tr' as const },
+  { id: 'bl', label: 'Quiet Gems', sub: 'Underrated & underseen', corner: 'bl' as const },
+  { id: 'br', label: 'Loud & Meh', sub: 'Popular but polarizing', corner: 'br' as const },
 ];
 
 const PAD = { left: 56, right: 20, top: 20, bottom: 44 };
@@ -96,38 +96,6 @@ export default function ViewsRatingScatter() {
           {/* Median lines */}
           <line x1={medX} y1={PAD.top} x2={medX} y2={PAD.top + plotH} stroke="var(--canvas-muted)" strokeOpacity={0.35} strokeWidth={1} strokeDasharray="4 4" />
           <line x1={PAD.left} y1={medY} x2={PAD.left + plotW} y2={medY} stroke="var(--canvas-muted)" strokeOpacity={0.35} strokeWidth={1} strokeDasharray="4 4" />
-
-          {/* Quadrant labels */}
-          {QUADRANT_LABELS.map(q => (
-            <g key={q.id}>
-              <text
-                x={q.x}
-                y={q.y}
-                textAnchor={q.anchor as any}
-                dominantBaseline="hanging"
-                fontSize={10}
-                fontWeight="700"
-                fontFamily="Outfit, sans-serif"
-                fill="var(--canvas-fg)"
-                fillOpacity={0.28}
-                textLength={undefined}
-              >
-                {q.label}
-              </text>
-              <text
-                x={q.x}
-                y={parseInt(q.y) + 14 + '%'}
-                textAnchor={q.anchor as any}
-                dominantBaseline="hanging"
-                fontSize={8}
-                fontFamily="IBM Plex Mono, monospace"
-                fill="var(--canvas-muted)"
-                fillOpacity={0.7}
-              >
-                {q.sub}
-              </text>
-            </g>
-          ))}
 
           {/* Axis ticks */}
           {xTicks.map(t => (
@@ -206,6 +174,55 @@ export default function ViewsRatingScatter() {
                   stroke={isHov ? color : 'none'}
                   strokeWidth={1}
                 />
+              </g>
+            );
+          })}
+
+          {/* Quadrant labels on top of dots — high contrast + canvas halo */}
+          {QUADRANT_LABELS.map(q => {
+            const inset = 10;
+            const isTop = q.corner === 'tl' || q.corner === 'tr';
+            const isLeft = q.corner === 'tl' || q.corner === 'bl';
+            const x = isLeft ? PAD.left + inset : PAD.left + plotW - inset;
+            const y = isTop ? PAD.top + inset : PAD.top + plotH - inset;
+            const anchor = isLeft ? 'start' : 'end';
+            const titleY = isTop ? y : y - 14;
+            const subY = isTop ? y + 14 : y;
+            return (
+              <g key={q.id} style={{ pointerEvents: 'none' }}>
+                <text
+                  x={x}
+                  y={titleY}
+                  textAnchor={anchor}
+                  dominantBaseline={isTop ? 'hanging' : 'auto'}
+                  fontSize={12}
+                  fontWeight="700"
+                  fontFamily="Outfit, sans-serif"
+                  fill="var(--canvas-fg)"
+                  fillOpacity={0.85}
+                  stroke="var(--canvas)"
+                  strokeWidth={4}
+                  paintOrder="stroke"
+                  strokeLinejoin="round"
+                >
+                  {q.label}
+                </text>
+                <text
+                  x={x}
+                  y={subY}
+                  textAnchor={anchor}
+                  dominantBaseline={isTop ? 'hanging' : 'auto'}
+                  fontSize={9}
+                  fontFamily="IBM Plex Mono, monospace"
+                  fill="var(--canvas-fg)"
+                  fillOpacity={0.55}
+                  stroke="var(--canvas)"
+                  strokeWidth={3}
+                  paintOrder="stroke"
+                  strokeLinejoin="round"
+                >
+                  {q.sub}
+                </text>
               </g>
             );
           })}
