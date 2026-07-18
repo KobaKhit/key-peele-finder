@@ -19,6 +19,14 @@ const { title = 'Key & Peele Sketch Finder', description = 'Find every Key & Pee
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-LM72WJ6VP9"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-LM72WJ6VP9');
+    </script>
     <!-- Prevent theme flash before paint -->
     <script is:inline>
       (function () {
