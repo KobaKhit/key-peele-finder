@@ -90,6 +90,20 @@ export default function EpisodeHeatmap() {
   return (
     <div className="w-full overflow-x-auto">
       <div style={{ minWidth: Math.min(totalW, 700) }}>
+        {/* Color scale legend */}
+        <div className="flex flex-wrap items-center justify-center gap-2 mb-3 px-2">
+          <span className="font-mono text-[0.6rem] text-smoke">6.0</span>
+          <div
+            className="h-2 rounded shrink-0"
+            style={{
+              background: 'linear-gradient(to right, #D93D2A, #E8B23A, #22c55e)',
+              width: 160,
+            }}
+          />
+          <span className="font-mono text-[0.6rem] text-smoke">9.5</span>
+          <span className="font-mono text-[0.6rem] text-smoke/50 ml-2">IMDb rating per episode</span>
+        </div>
+
         <svg
           viewBox={`0 0 ${totalW} ${totalH}`}
           className="w-full"
@@ -186,20 +200,6 @@ export default function EpisodeHeatmap() {
             </g>
           ))}
         </svg>
-
-        {/* Color scale legend */}
-        <div className="flex items-center gap-2 mt-3 px-2">
-          <span className="font-mono text-[0.6rem] text-smoke">6.0</span>
-          <div
-            className="flex-1 h-2 rounded"
-            style={{
-              background: 'linear-gradient(to right, #D93D2A, #E8B23A, #22c55e)',
-              maxWidth: 160,
-            }}
-          />
-          <span className="font-mono text-[0.6rem] text-smoke">9.5</span>
-          <span className="font-mono text-[0.6rem] text-smoke/50 ml-4">IMDb rating per episode</span>
-        </div>
 
         {/* Hover popover */}
         {hovered && (

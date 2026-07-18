@@ -81,6 +81,16 @@ export default function ViewsRatingScatter() {
 
   return (
     <div className="w-full overflow-x-auto">
+      {/* Season legend */}
+      <div className="flex flex-wrap gap-3 mb-3 px-2 justify-center">
+        {[1, 2, 3, 4, 5].map(s => (
+          <div key={s} className="flex items-center gap-1.5">
+            <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: SEASON_COLORS[s] }} />
+            <span className="font-mono text-[0.65rem] text-smoke">Season {s}</span>
+          </div>
+        ))}
+      </div>
+
       <div className="relative" style={{ minWidth: 540 }}>
         <svg
           viewBox={`0 0 ${width} ${height}`}
@@ -256,16 +266,6 @@ export default function ViewsRatingScatter() {
             </div>
           </div>
         )}
-      </div>
-
-      {/* Season legend */}
-      <div className="flex flex-wrap gap-3 mt-3 px-2 justify-center">
-        {[1, 2, 3, 4, 5].map(s => (
-          <div key={s} className="flex items-center gap-1.5">
-            <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: SEASON_COLORS[s] }} />
-            <span className="font-mono text-[0.65rem] text-smoke">Season {s}</span>
-          </div>
-        ))}
       </div>
     </div>
   );
