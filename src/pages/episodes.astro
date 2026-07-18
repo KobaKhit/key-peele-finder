@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/PageMasthead.astro';
+import episodes from '../data/episodes.json';
+import sketches from '../data/sketches.json';
+import type { Episode, Sketch } from '../lib/types';
+
+const allEpisodes = episodes as unknown as Episode[];
+const allSketches = sketches as unknown as Sketch[];
+const sketchMap = new Map(allSketches.map((s) => [s.id, s]));
+
+const seasons = allEpisodes.reduce<Record<number, Episode[]>>((acc, ep) => {
+  if (!acc[ep.season]) acc[ep.season] = [];
+  acc[ep.season].push(ep);
+  return acc;
+}, {});
+
+const sortedSeasons = Object.keys(seasons).map(Number).sort((a, b) => a - b);
+
+function extractGuests(ep: Episode): string[] {
+  if (ep.episodeGuests && ep.episodeGuests.length > 0) {
+    return ep.episodeGuests
+      .map((g) => (typeof g === 'string' ? g : g.name))
+      .filter(Boolean);
+  }
+  const summary = ep.wikipediaSummary || '';
+  const match = summary.match(/Guest\s*stars?:\s*(.+)$/i);
+  if (match) return match[1].split(',').map((g) => g.trim()).filter(Boolean);
+  return [];
+}
+---
+<Base title="Episodes — Key & Peele Sketch Finder">
+  <PageMasthead
+    eyebrow="Season grid"
+    title="All Episodes"
+    subtitle={`${allEpisodes.length} episodes across ${sortedSeasons.length} seasons — jump to any sketch from the rundown.`}
+  />
+
+  <section class="max-w-5xl mx-auto px-4 py-12">
+    {allEpisodes.length === 0 && (
+      <div class="text-center py-16">
+        <p class="font-display text-xl text-smoke uppercase">No episode data loaded yet</p>
+        <p class="text-sm text-smoke/70 mt-2 font-mono">Add episodes to src/data/episodes.json</p>
+      </div>
+    )}
+
+    {sortedSeasons.map((seasonNum) => (
+      <div class="mb-10">
+        <h2 class="font-display text-xl text-screen uppercase mb-4 border-b border-smoke/20 pb-2">
+          Season {seasonNum}
+        </h2>
+        <div class="space-y-4">
+          {seasons[seasonNum].sort((a, b) => a.inSeason - b.inSeason).map((ep) => {
+            const guests = extractGuests(ep);
+            const epSketches = (ep.sketchIds || []).map((id) => sketchMap.get(id)).filter(Boolean) as Sketch[];
+            return (
+              <div id={`s${ep.season}e${ep.inSeason}`} class="border border-smoke/15 rounded-lg p-4 hover:border-smoke/30 transition-colors scroll-mt-16">
+                <div class="flex items-baseline gap-4">
+                  <span class="font-mono text-xs text-smoke w-12 shrink-0">
+                    E{String(ep.inSeason).padStart(2, '0')}
+                  </span>
+                  <div class="flex-1">
+                    <h3 class="font-body text-sm text-screen">
+                      {ep.title}
+                    </h3>
+                    {ep.airDate && (
+                      <p class="font-mono text-[0.6rem] text-smoke mt-0.5">{ep.airDate}</p>
+                    )}
+                  </div>
+                  {ep.imdbRating > 0 && (
+                    <span class="font-mono text-xs text-gold">{ep.imdbRating}</span>
+                  )}
+                </div>
+
+                {guests.length > 0 && (
+                  <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span class="font-mono text-[0.55rem] text-smoke/50 uppercase">appears in this episode:</span>
+                    {guests.map((g) => (
+                      <span class="font-mono text-[0.6rem] text-signal bg-signal/10 px-1.5 py-0.5 rounded">
+                        {g}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {epSketches.length > 0 && (
+                  <div class="mt-2 flex flex-wrap gap-1.5">
+                    {epSketches.slice(0, 5).map((s) => (
+                      <a
+                        href={`/sketch/${s.slug}`}
+                        class="font-mono text-[0.6rem] text-smoke hover:text-gold border border-smoke/20 px-1.5 py-0.5 rounded transition-colors"
+                      >
+                        {s.title}
+                      </a>
+                    ))}
+                    {epSketches.length > 5 && (
+                      <span class="font-mono text-[0.55rem] text-smoke/50">+{epSketches.length - 5} more</span>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    ))}
+  </section>
+</Base>

@@ -1,0 +1,149 @@
+---
+import Base from '../layouts/Base.astro';
+import PageMasthead from '../components/PageMasthead.astro';
+import sketches from '../data/sketches.json';
+import episodes from '../data/episodes.json';
+import headshots from '../data/guest-headshots.json';
+import type { Sketch, Episode } from '../lib/types';
+
+const allSketches = sketches as unknown as Sketch[];
+const allEpisodes = episodes as unknown as Episode[];
+const headshotMap = headshots as Record<string, { nconst: string; image: string }>;
+
+type GuestEntry = {
+  name: string;
+  image: string | null;
+  confirmed: Sketch[];
+  episodeOnly: { season: number; episode: number; title: string }[];
+};
+
+const guestMap = new Map<string, GuestEntry>();
+
+function ensure(name: string): GuestEntry {
+  if (!guestMap.has(name)) {
+    guestMap.set(name, {
+      name,
+      image: headshotMap[name]?.image ?? null,
+      confirmed: [],
+      episodeOnly: [],
+    });
+  }
+  return guestMap.get(name)!;
+}
+
+allSketches.forEach((s) => {
+  s.cameos?.forEach((c) => {
+    ensure(c).confirmed.push(s);
+  });
+});
+
+allEpisodes.forEach((ep) => {
+  const guests = ep.episodeGuests || [];
+  for (const g of guests) {
+    const name = typeof g === 'string' ? g : g.name;
+    if (!name) continue;
+    const entry = ensure(name);
+    const already = entry.confirmed.some(
+      (s) => s.season === ep.season && s.episode === (ep.inSeason ?? ep.episode),
+    );
+    if (already) continue;
+    entry.episodeOnly.push({
+      season: ep.season,
+      episode: ep.inSeason ?? ep.episode ?? 0,
+      title: ep.title,
+    });
+  }
+});
+
+const sorted = [...guestMap.values()].sort((a, b) => {
+  // Prefer people with photos, then by credit count
+  const photo = (g: GuestEntry) => (g.image ? 1 : 0);
+  const score = (g: GuestEntry) => g.confirmed.length * 10 + g.episodeOnly.length;
+  return photo(b) - photo(a) || score(b) - score(a) || a.name.localeCompare(b.name);
+});
+
+const confirmedCount = sorted.filter((g) => g.confirmed.length > 0).length;
+const photoCount = sorted.filter((g) => g.image).length;
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('');
+}
+---
+<Base title="Cameos — Key & Peele Sketch Finder">
+  <PageMasthead
+    eyebrow="Guest credits"
+    title="Guest Wall"
+    subtitle={`${confirmedCount} confirmed sketch cameos · ${photoCount} with headshots · ${sorted.length} names total.`}
+    accent="signal"
+  >
+    <p class="font-mono text-[0.65rem] text-smoke/60 mt-4 max-w-2xl">
+      Blue = confirmed for a specific sketch. Gray episode lines = credited on that episode in IMDb, sketch assignment unconfirmed. Photos from Wikidata / Wikimedia Commons where available.
+    </p>
+  </PageMasthead>
+
+  <section class="max-w-5xl mx-auto px-4 py-12">
+    {sorted.length === 0 && (
+      <div class="text-center py-16">
+        <p class="font-display text-xl text-smoke uppercase">No cameo data available</p>
+      </div>
+    )}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {sorted.map((g) => (
+        <div class="border border-smoke/20 rounded-lg p-4 hover:border-gold/40 transition-colors bg-ink">
+          <div class="flex items-start gap-3 mb-3">
+            {g.image ? (
+              <img
+                src={g.image}
+                alt=""
+                width="56"
+                height="56"
+                loading="lazy"
+                class="w-14 h-14 rounded-full object-cover object-top shrink-0 border border-smoke/30 bg-ink"
+                onerror="this.style.display='none'; this.nextElementSibling?.classList.remove('hidden')"
+              />
+            ) : null}
+            <div
+              class={`w-14 h-14 rounded-full shrink-0 border border-smoke/30 bg-smoke/15 flex items-center justify-center font-display text-sm text-smoke ${g.image ? 'hidden' : ''}`}
+              aria-hidden="true"
+            >
+              {initials(g.name)}
+            </div>
+            <div class="min-w-0 flex-1 pt-0.5">
+              <h3 class="font-display text-base text-screen leading-tight">{g.name}</h3>
+              <span class="font-mono text-[0.65rem] text-gold">
+                {g.confirmed.length > 0 ? `${g.confirmed.length}× sketch` : 'episode credit'}
+              </span>
+            </div>
+          </div>
+          <div class="space-y-1 pl-[4.25rem] -mt-1">
+            {g.confirmed.slice(0, 4).map((s) => (
+              <a
+                href={`/sketch/${s.slug}`}
+                class="block font-mono text-[0.65rem] text-signal hover:text-gold transition-colors truncate"
+              >
+                {s.title}
+              </a>
+            ))}
+            {g.episodeOnly.slice(0, 3).map((ep) => (
+              <span class="block font-mono text-[0.65rem] text-smoke truncate">
+                S{ep.season}E{String(ep.episode).padStart(2, '0')} · {ep.title}
+                <span class="text-smoke/50"> (episode)</span>
+              </span>
+            ))}
+            {(g.confirmed.length + g.episodeOnly.length) > 4 && (
+              <span class="font-mono text-[0.6rem] text-smoke/50">
+                +{g.confirmed.length + g.episodeOnly.length - 4} more
+              </span>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

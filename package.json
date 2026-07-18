@@ -1,0 +1,46 @@
+{
+  "name": "key-peele-finder",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "dev:netlify": "netlify dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "data:collect": "node scripts/collect.mjs",
+    "data:wiki": "node scripts/wikipedia.mjs",
+    "data:imdb": "node scripts/imdb.mjs",
+    "data:transcripts": "python scripts/transcripts.py",
+    "data:subs": "node scripts/subs-yt.mjs",
+    "data:enrich": "node scripts/enrich.mjs",
+    "data:embed": "node scripts/embed.mjs",
+    "data:all": "node scripts/collect.mjs && node scripts/wikipedia.mjs && node scripts/imdb.mjs && python scripts/transcripts.py && node scripts/enrich.mjs && node scripts/embed.mjs",
+    "data:project": "node scripts/project-embeddings.mjs",
+    "data:cleanup-meta": "node scripts/cleanup-metadata.mjs"
+  },
+  "dependencies": {
+    "@astrojs/netlify": "^8.1.2",
+    "@astrojs/react": "^6.0.1",
+    "@huggingface/transformers": "^4.2.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "astro": "^7.1.1",
+    "lite-youtube-embed": "^0.3.4",
+    "minisearch": "^7.2.0",
+    "openai": "^6.48.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "string-similarity": "^4.0.4",
+    "tailwindcss": "^4.3.3",
+    "umap-js": "^1.4.0"
+  },
+  "devDependencies": {
+    "dotenv": "^17.4.2",
+    "netlify-cli": "^26.2.0"
+  }
+}

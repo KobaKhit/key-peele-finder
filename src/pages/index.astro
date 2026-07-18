@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import SearchApp from '../components/SearchApp.tsx';
+import ChannelSurf from '../components/ChannelSurf.tsx';
+import VisualizationTabs from '../components/VisualizationTabs.tsx';
+import UnseenRack from '../components/UnseenRack.tsx';
+import WatchedBar from '../components/WatchedBar.tsx';
+import sketches from '../data/sketches.json';
+import type { Sketch } from '../lib/types';
+
+const allSketches = sketches as unknown as Sketch[];
+---
+<Base title="Key & Peele Sketch Finder">
+  <!-- Compact brand strip -->
+  <section class="split-hero split-hero--compact relative">
+    <div class="hero-noise pointer-events-none" aria-hidden="true"></div>
+    <div class="split-hero-left animate-slide-left flex items-center justify-end pr-4 sm:pr-10 py-5">
+      <div class="text-right">
+        <p class="font-mono text-[0.55rem] text-gold/70 uppercase tracking-[0.25em] mb-1">K&P Finder</p>
+        <h1 class="font-display text-xl sm:text-3xl lg:text-4xl font-black leading-none uppercase">
+          THERE'S ALWAYS ONE
+        </h1>
+      </div>
+    </div>
+    <div class="split-hero-right animate-slide-right flex items-center justify-start pl-4 sm:pl-10 py-5">
+      <div>
+        <p class="font-mono text-[0.55rem] uppercase tracking-[0.25em] mb-1 opacity-50">Broadcast</p>
+        <h1 class="font-display text-xl sm:text-3xl lg:text-4xl font-black leading-none uppercase">
+          YOU HAVEN'T SEEN
+        </h1>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 border-t border-smoke/10 scroll-mt-14" id="visualize">
+    <div class="text-center mb-6 px-4">
+      <p class="font-mono text-[0.65rem] text-gold uppercase tracking-[0.25em] mb-2">Visualization</p>
+      <h2 class="font-display text-3xl sm:text-4xl text-screen uppercase">Explore the Data</h2>
+    </div>
+    <div class="max-w-5xl mx-auto">
+      <VisualizationTabs client:load />
+    </div>
+  </section>
+
+  <!-- Unseen sketches — primary landing visual -->
+  <UnseenRack client:load sketches={allSketches} />
+
+  <ChannelSurf client:load sketches={allSketches} />
+
+  <section class="py-16 border-t border-smoke/10 scroll-mt-14" id="catalog">
+    <div class="text-center mb-8 px-4">
+      <p class="font-mono text-[0.65rem] text-gold uppercase tracking-[0.25em] mb-2">Master index</p>
+      <h2 class="font-display text-3xl sm:text-4xl text-screen uppercase">Sketch Catalog</h2>
+      <p class="font-mono text-xs text-smoke mt-2 mb-6">
+        every indexed sketch — search, filter, sort
+      </p>
+      <WatchedBar client:load total={allSketches.length} />
+    </div>
+    <SearchApp client:load sketches={allSketches} />
+  </section>
+</Base>

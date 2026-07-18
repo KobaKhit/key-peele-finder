@@ -1,0 +1,106 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import Concierge from '../components/Concierge.tsx';
+import ThemeToggle from '../components/ThemeToggle.tsx';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = 'Key & Peele Sketch Finder', description = 'Find every Key & Peele sketch ever made' } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <!-- Prevent theme flash before paint -->
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('kp-theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+    <ClientRouter />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lite-youtube-embed@0.3.4/src/lite-yt-embed.min.css" />
+  </head>
+  <body class="min-h-dvh bg-ink text-screen transition-colors duration-200">
+    <nav class="fixed top-0 left-0 right-0 z-[100] bg-ink/95 backdrop-blur-sm border-b border-smoke/10">
+      <div class="max-w-7xl mx-auto px-4 flex items-center justify-between h-12">
+        <a href="/" class="font-display text-lg text-gold uppercase tracking-wider hover:text-gold/80 transition-colors">
+          K&P Finder
+        </a>
+        <div class="flex items-center gap-6">
+          <a href="/#catalog" class="font-mono text-xs text-smoke hover:text-screen uppercase transition-colors">Sketches</a>
+          <a href="/cameos" class="font-mono text-xs text-smoke hover:text-screen uppercase transition-colors">Cameos</a>
+          <ThemeToggle client:load transition:persist="kp-theme-toggle" />
+        </div>
+      </div>
+    </nav>
+
+    <main class="pt-12">
+      <slot />
+    </main>
+
+    <footer class="border-t border-smoke/10 mt-20 py-8 px-4">
+      <div class="max-w-7xl mx-auto text-center">
+        <p class="font-mono text-[0.65rem] text-smoke/60 leading-relaxed">
+          Data sourced from Wikipedia (CC BY-SA), IMDb, OMDb API. YouTube embeds via lite-youtube-embed.
+          <br />Not affiliated with Comedy Central, Key, or Peele. Built for fans by fans.
+        </p>
+      </div>
+    </footer>
+
+    <!--
+      client:load so there is no client:only iframe preload on every soft nav.
+      transition:persist keeps the live React island across soft navigations.
+    -->
+    <Concierge client:load transition:persist="kp-concierge" />
+
+    <!--
+      Static imports of Astro virtual modules (astro:transitions/client) only work in
+      Astro <script> blocks, not as dynamic imports inside React components.
+      We expose navigate() on window so React code can call window.__kpNav(href).
+      The before-swap handler swaps only <main>, keeping the Concierge island alive.
+    -->
+    <script>
+      import { navigate, swapFunctions } from 'astro:transitions/client';
+      import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
+
+      // Bridge for React components that cannot use virtual-module dynamic imports.
+      (window as unknown as Record<string, unknown>).__kpNav = navigate;
+
+      document.addEventListener('astro:before-swap', (ev) => {
+        const e = ev as TransitionBeforeSwapEvent;
+        // Keep current theme on the incoming document so swap doesn't flash
+        const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+        e.newDocument.documentElement.setAttribute('data-theme', theme);
+        e.swap = () => {
+          swapFunctions.deselectScripts(e.newDocument);
+          swapFunctions.swapRootAttributes(e.newDocument);
+          swapFunctions.swapHeadElements(e.newDocument);
+          const nextMain = e.newDocument.querySelector('main');
+          const curMain = document.querySelector('main');
+          if (nextMain && curMain) {
+            curMain.replaceWith(nextMain);
+          }
+        };
+      });
+    </script>
+  </body>
+</html>

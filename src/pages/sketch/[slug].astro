@@ -1,0 +1,171 @@
+---
+import Base from '../../layouts/Base.astro';
+import LiteYouTube from '../../components/LiteYouTube.tsx';
+import sketchesRaw from '../../data/sketches.json';
+import embeddingsRaw from '../../data/embeddings.json';
+import type { Sketch, Embedding } from '../../lib/types';
+import { moreLikeThis } from '../../lib/semantic';
+import { formatViews } from '../../lib/format';
+
+const allSketches = sketchesRaw as unknown as Sketch[];
+const allEmbeddings = embeddingsRaw as unknown as Embedding[];
+
+export async function getStaticPaths() {
+  const { default: sketches } = await import('../../data/sketches.json');
+  return (sketches as unknown as Sketch[]).map((s) => ({
+    params: { slug: s.slug },
+    props: { sketch: s },
+  }));
+}
+
+interface Props {
+  sketch: Sketch;
+}
+
+const { sketch } = Astro.props;
+
+const related = moreLikeThis(sketch.id, allEmbeddings, allSketches, 4);
+
+const formatDuration = (s: number) => {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${sec.toString().padStart(2, '0')}`;
+};
+
+const formatDate = (d: string) => {
+  if (!d) return '';
+  const date = new Date(d);
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  const yy = String(date.getFullYear()).slice(-2);
+  return `${mm}.${dd}.${yy}`;
+};
+
+const viewsLabel = sketch.viewCount > 0 ? formatViews(sketch.viewCount) : null;
+---
+<Base title={`${sketch.title} — Key & Peele`}>
+  <article class="max-w-4xl mx-auto px-4 py-12">
+    <!-- Video -->
+    <div class="aspect-video rounded-lg overflow-hidden mb-6 border border-smoke/10">
+      <LiteYouTube client:load videoId={sketch.youtubeId} title={sketch.title} />
+    </div>
+
+    <!-- Header -->
+    <header class="mb-8">
+      <h1 class="font-display text-3xl sm:text-4xl text-gold uppercase">{sketch.title}</h1>
+      <p class="font-mono text-xs text-smoke mt-2 tracking-wide">
+        S{sketch.season}E{String(sketch.episode).padStart(2, '0')} · {formatDuration(sketch.durationSeconds)}
+        {viewsLabel ? ` · ${viewsLabel} views` : ''}
+        {sketch.episodeTitle ? ` · ${sketch.episodeTitle}` : ''}
+        {sketch.airDate ? ` · AIRED ${formatDate(sketch.airDate)}` : ''}
+      </p>
+      {sketch.viewCount > 0 && (
+        <p class="font-mono text-[0.7rem] text-smoke/70 mt-1">
+          {sketch.viewCount.toLocaleString()} YouTube views
+        </p>
+      )}
+    </header>
+
+    <!-- Description -->
+    {sketch.description && (
+      <p class="text-screen/80 leading-relaxed mb-6">{sketch.description}</p>
+    )}
+
+    <!-- Meta grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
+      {sketch.characters && sketch.characters.length > 0 && (
+        <div>
+          <h3 class="font-display text-sm text-smoke uppercase mb-2">Characters</h3>
+          <div class="flex flex-wrap gap-1.5">
+            {sketch.characters.map((c) => (
+              <span class="font-mono text-xs bg-gold/10 text-gold px-2 py-0.5 rounded">{c}</span>
+            ))}
+          </div>
+        </div>
+      )}
+      {sketch.cameos && sketch.cameos.length > 0 && (
+        <div>
+          <h3 class="font-display text-sm text-smoke uppercase mb-2">Cameos</h3>
+          <div class="flex flex-wrap gap-1.5">
+            {sketch.cameos.map((c) => (
+              <span class="font-mono text-xs bg-signal/10 text-signal px-2 py-0.5 rounded">{c}</span>
+            ))}
+          </div>
+        </div>
+      )}
+      {sketch.episodeGuests && sketch.episodeGuests.length > 0 && (
+        <div>
+          <h3 class="font-display text-sm text-smoke uppercase mb-2">Appears in this episode</h3>
+          <p class="font-mono text-[0.65rem] text-smoke/70 mb-2">
+            IMDb-credited guests for S{sketch.season}E{String(sketch.episode).padStart(2, '0')} — not confirmed for this sketch unless listed under Cameos
+          </p>
+          <div class="flex flex-wrap gap-1.5">
+            {sketch.episodeGuests.map((c) => (
+              <span class={`font-mono text-xs px-2 py-0.5 rounded border ${
+                sketch.cameos?.includes(c)
+                  ? 'border-signal/40 bg-signal/10 text-signal'
+                  : 'border-smoke/30 text-smoke'
+              }`}>{c}</span>
+            ))}
+          </div>
+        </div>
+      )}
+      {sketch.vibes && sketch.vibes.length > 0 && (
+        <div>
+          <h3 class="font-display text-sm text-smoke uppercase mb-2">Vibes</h3>
+          <div class="flex flex-wrap gap-1.5">
+            {sketch.vibes.map((v) => (
+              <span class="font-mono text-xs border border-smoke/30 text-smoke px-2 py-0.5 rounded">{v}</span>
+            ))}
+          </div>
+        </div>
+      )}
+      {sketch.tags && sketch.tags.length > 0 && (
+        <div>
+          <h3 class="font-display text-sm text-smoke uppercase mb-2">Tags</h3>
+          <div class="flex flex-wrap gap-1.5">
+            {sketch.tags.map((t) => (
+              <span class="font-mono text-xs border border-smoke/30 text-smoke px-2 py-0.5 rounded">{t}</span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+
+    <!-- Quotes -->
+    {sketch.quoteSnippets && sketch.quoteSnippets.length > 0 && (
+      <div class="mb-8">
+        <h3 class="font-display text-sm text-smoke uppercase mb-3">Quotes</h3>
+        <div class="space-y-2">
+          {sketch.quoteSnippets.slice(0, 5).map((q) => (
+            <blockquote class="border-l-2 border-gold/40 pl-3 text-sm text-screen/70 italic">
+              "{q}"
+            </blockquote>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <!-- Related -->
+    {related.length > 0 && (
+      <section class="border-t border-smoke/10 pt-8">
+        <h2 class="font-display text-xl text-screen uppercase mb-4">More Like This</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {related.map((r) => (
+            <a href={`/sketch/${r.slug}`} class="group block">
+              <img
+                src={r.thumbnail || `https://img.youtube.com/vi/${r.youtubeId}/mqdefault.jpg`}
+                alt={r.title}
+                class="w-full aspect-video object-cover rounded group-hover:ring-2 ring-gold transition-all"
+                loading="lazy"
+              />
+              <p class="font-display text-xs text-screen/80 uppercase mt-1 truncate group-hover:text-gold transition-colors">
+                {r.title}
+              </p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+</Base>
